@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.7 - 2 Dec 2026
+- Fixed: When Windows keeps the current driver as the better match, it's now shown as up to date instead of 'Not installed', and isn't offered again
+- Fixed: The restart message also says how many drivers weren't installed
+
 ## 3.7.6 - 30 Oct 2026
 - Fixed: Some ASUS updates (like ASUS System Control Interface) opened ASUS's installer and asked to install MyASUS – they now install silently
 - Security: The app's saved data folder can only be changed by administrators, and updates to Driver Updater always re-check GitHub before installing

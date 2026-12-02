@@ -991,7 +991,7 @@ namespace DriverUpdater
             E("InstallProgress").Visibility = Wpf.VisName("Hidden");
             mode = "scanned";
             SetBusy(false);
-            int ok = 0, fail = 0;
+            int ok = 0, fail = 0, kept = 0;
             var needRestart = new List<DriverItem>();
             foreach (var t in targets)
             {
@@ -1015,6 +1015,7 @@ namespace DriverUpdater
                 else if (r != null && r.Kept)
                 {
                     KeptStore.Add(t.Key, d.Latest);      // don't offer the same version again next scan
+                    kept++;
                     d.Kind = "Kept";
                     t.ApplyState("Kept", d, false);
                 }
@@ -1028,13 +1029,13 @@ namespace DriverUpdater
             }
             UpdateHeader();
             if (lastScan.HasValue) ScanStore.Save(lastScan.Value, list.Data.Values);
-            string msg = ok + " installed, " + fail + " not installed. Details are in the log (Tools > Open log folder).";
+            string msg = ok + " installed, " + fail + " not installed" + (kept > 0 ? ", " + kept + " kept as they are by Windows" : "") + ". Details are in the log (Tools > Open log folder).";
             if (needRestart.Count > 0) msg += " " + needRestart.Count + (needRestart.Count == 1 ? " needs" : " need") + " a restart to finish.";
             Footer(msg);
             if (needRestart.Count > 0)
             {
                 string names = string.Join("\n", needRestart.Take(6).Select(t => "  • " + t.Name));
-                if (Native.Ask(Util.Plural(ok, "driver") + " installed.\n\nWindows needs a restart to finish installing:\n" + names +
+                if (Native.Ask(Util.Plural(ok, "driver") + " installed" + (fail > 0 ? ", " + fail + " not installed (see the list)" : "") + ".\n\nWindows needs a restart to finish installing:\n" + names +
                     "\n\nThe old driver keeps working until then. Restart now?\n(Choose No to restart later yourself.)", "Driver Updater", Native.YESNO, Native.QUESTION) == Native.IDYES)
                     Sys.Restart();
             }

@@ -880,7 +880,7 @@ namespace DriverUpdater
         // The repository's permanent number on GitHub. Unlike the "owner/name" address it never changes when the
         // account or repository is renamed, and nobody else can take it over.
         public const long RepoId = 1430214648;
-        public const string Repo = "Sub-Away/Driver-Updater";   // only for the "open the releases page" link
+        public const string Repo = "Offthegrids/Driver-Updater";   // only for the "open the releases page" link
         public static string ReleasesPage { get { return "https://github.com/" + Repo + "/releases/latest"; } }
         static string StateFile { get { return Path.Combine(Paths.StateDir, "app-update.json"); } }
 

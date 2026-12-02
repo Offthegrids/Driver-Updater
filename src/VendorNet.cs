@@ -497,7 +497,7 @@ namespace DriverUpdater
             {
                 case 0: return InstallOutcome.Of(true, "Installed");
                 case 3010: return InstallOutcome.Of(true, "Installed", true);
-                case 259: return InstallOutcome.Of(false, "Windows kept current driver");
+                case 259: return new InstallOutcome { Kept = true, Message = "Windows kept the current driver" };   // not a failure: Windows ranks the installed one higher
                 default: return InstallOutcome.Of(false, "Failed (pnputil " + code + ")");
             }
         }
