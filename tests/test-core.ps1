@@ -67,6 +67,12 @@ $it2 = [DriverUpdater.DriverItem]::new(); $it2.Name=$fw.Name; $it2.Installed=''
 $it2.ApplyState('Update', $fw, $false); Check 'firmware not ticked by default' (-not $it2.IsChecked -and $it2.Size -like '*BIOS update*')
 $it2.ApplyState('Update', $nf, $false); Check 'normal update ticked' ($it2.IsChecked)
 
+"Restart to finish"
+$rs = [DriverUpdater.DriverItem]::new(); $rs.Name='Bluetooth'; $rs.Installed='24.70'
+$rb = [DriverUpdater.ScanResult]::new(); $rb.Latest='24.80'; $rb.Reboot=$true
+$rs.ApplyState('Installed', $rb, $false); Check 'installed and waiting for a restart' $rs.NeedsRestart
+$rs.ApplyState('Ok', $null, $false); Check 'no restart needed once up to date' (-not $rs.NeedsRestart)
+
 "Driver list"
 $L = [DriverUpdater.DriverList]::new()
 foreach ($n in 'Audio','Camera','Touch','Wifi') { $d = [DriverUpdater.DeviceInfo]::new(); $d.Key="K:$n"; $d.Name=$n; $d.Manufacturer='M'; $d.Class='MEDIA'; $d.Version=@{Audio='6.0.1';Camera='10.0';Touch='16.0';Wifi='24.5'}[$n]; $L.Inventory.Add($d) }

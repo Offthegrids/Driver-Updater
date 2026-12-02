@@ -292,6 +292,7 @@ namespace DriverUpdater
         </Border>
         <DockPanel Margin=""36,22,36,10"">
           <StackPanel DockPanel.Dock=""Right"" Orientation=""Horizontal"" VerticalAlignment=""Center"">
+            <Button x:Name=""BtnRestart"" Content=""Restart to finish"" Style=""{StaticResource OutlineButton}"" Margin=""0,0,10,0"" Visibility=""Collapsed"" ToolTip=""Restart Windows to finish the drivers that were installed""/>
             <Button x:Name=""BtnScan"" Content=""Scan now"" Style=""{StaticResource PrimaryButton}"" Margin=""0,0,10,0""/>
             <Button x:Name=""BtnUpdateAll"" Content=""Update all"" Style=""{StaticResource PrimaryButton}"" Visibility=""Collapsed""/>
           </StackPanel>

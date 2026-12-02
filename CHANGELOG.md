@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.8 - 2 Dec 2026
+- Improved: When some updates are still waiting, Driver Updater no longer asks to restart in between – it asks once everything is installed
+- New: 'Restart to finish' button at the top whenever installed drivers are waiting for a restart
+
 ## 3.7.7 - 2 Dec 2026
 - Fixed: When Windows keeps the current driver as the better match, it's now shown as up to date instead of 'Not installed', and isn't offered again
 - Fixed: The restart message also says how many drivers weren't installed

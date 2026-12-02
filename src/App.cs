@@ -347,6 +347,13 @@ namespace DriverUpdater
             Wpf.On(O("BtnDevMgr"), "Click", (s, e) => Sys.OpenUrl("devmgmt.msc"));
             Wpf.On(O("BtnLog"), "Click", (s, e) => { Directory.CreateDirectory(Paths.WorkDir); Sys.OpenUrl(Paths.WorkDir); });
             Wpf.On(O("BtnExport"), "Click", (s, e) => Export());
+            Wpf.On(O("BtnRestart"), "Click", (s, e) =>
+            {
+                if (busy) { Native.Ask("Please wait until the current scan or install finishes.", "Driver Updater", Native.OK, Native.INFO); return; }
+                var names = list.Rows.OfType<DriverItem>().Where(i => i.NeedsRestart).Select(i => "  • " + i.Name).Take(8).ToList();
+                if (Native.Ask("Restart now to finish installing:\n" + string.Join("\n", names) + "\n\nSave your work in other apps first.", "Driver Updater", Native.YESNO, Native.QUESTION) == Native.IDYES)
+                    Sys.Restart();
+            });
             Wpf.On(O("BtnHwReport"), "Click", (s, e) => ExportHardwareReport());
             Wpf.On(O("BtnOldUsb"), "Click", (s, e) => { if (!busy) CleanOldUsb(); });
             Wpf.On(O("BtnUpdNow"), "Click", (s, e) => StartAppUpdate());
@@ -499,6 +506,7 @@ namespace DriverUpdater
                 : lastScan.HasValue ? "Last scan: " + Util.FormatWhen(lastScan.Value, DateTime.Now) + "  (" + Util.Age(lastScan.Value, DateTime.Now) + ")"
                 : "Never scanned";
             RefreshFilter();
+            E("BtnRestart").Visibility = Wpf.Vis(list.Rows.OfType<DriverItem>().Any(i => i.NeedsRestart));
             E("UpdateBadgeText").Text = nUpd.ToString(CultureInfo.InvariantCulture);
             E("UpdateBadge").Visibility = Wpf.Vis(nUpd > 0);
             int nUpdRows = list.Count("Update");
@@ -1032,11 +1040,22 @@ namespace DriverUpdater
             string msg = ok + " installed, " + fail + " not installed" + (kept > 0 ? ", " + kept + " kept as they are by Windows" : "") + ". Details are in the log (Tools > Open log folder).";
             if (needRestart.Count > 0) msg += " " + needRestart.Count + (needRestart.Count == 1 ? " needs" : " need") + " a restart to finish.";
             Footer(msg);
-            if (needRestart.Count > 0)
+            int stillToUpdate = list.Count("Update");      // unticked, or not installed this time
+            var pending = list.Rows.OfType<DriverItem>().Where(i => i.NeedsRestart).ToList();   // this run and earlier ones
+            if (pending.Count > 0 && stillToUpdate > 0)
             {
-                string names = string.Join("\n", needRestart.Take(6).Select(t => "  • " + t.Name));
+                // more updates are waiting: don't interrupt with a restart now, finish them first
+                Footer(msg + " Install the remaining " + Util.Plural(stillToUpdate, "update") + " first, then click 'Restart to finish'.");
+                Native.Ask(Util.Plural(ok, "driver") + " installed" + (fail > 0 ? ", " + fail + " not installed" : "") + ".\n\n" +
+                           Util.Plural(stillToUpdate, "update") + (stillToUpdate == 1 ? " is" : " are") + " still waiting. Install " + (stillToUpdate == 1 ? "it" : "them") +
+                           " first – when you're done, click 'Restart to finish' at the top to complete everything with one restart.",
+                           "Driver Updater", Native.OK, Native.INFO);
+            }
+            else if (pending.Count > 0)
+            {
+                string names = string.Join("\n", pending.Take(6).Select(t => "  • " + t.Name)) + (pending.Count > 6 ? "\n  • and " + (pending.Count - 6) + " more" : "");
                 if (Native.Ask(Util.Plural(ok, "driver") + " installed" + (fail > 0 ? ", " + fail + " not installed (see the list)" : "") + ".\n\nWindows needs a restart to finish installing:\n" + names +
-                    "\n\nThe old driver keeps working until then. Restart now?\n(Choose No to restart later yourself.)", "Driver Updater", Native.YESNO, Native.QUESTION) == Native.IDYES)
+                    "\n\nThe old driver keeps working until then. Restart now?\n(Choose No to restart later with 'Restart to finish'.)", "Driver Updater", Native.YESNO, Native.QUESTION) == Native.IDYES)
                     Sys.Restart();
             }
             else Native.Ask(Util.Plural(ok, "driver") + " installed, " + fail + " not installed.", "Driver Updater", Native.OK, Native.INFO);

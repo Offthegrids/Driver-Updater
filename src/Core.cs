@@ -410,6 +410,8 @@ namespace DriverUpdater
         public string Kind { get; set; }
         /// <summary>Another PC maker's name when the installed driver was made for that maker's PCs.</summary>
         public string Foreign { get; set; }
+        /// <summary>Installed or reinstalled, but Windows needs a restart to finish.</summary>
+        public bool NeedsRestart { get; private set; }
 
         string _installed; public string Installed { get { return _installed; } set { Set(ref _installed, value, "Installed"); } }
         string _state; public string State { get { return _state; } set { Set(ref _state, value, "State"); } }
@@ -441,6 +443,7 @@ namespace DriverUpdater
             // a driver made for another PC maker is flagged instead of being shown as fine
             if (!string.IsNullOrEmpty(Foreign) && Array.IndexOf(new[] { "NotScanned", "Ok", "Vendor", "Unknown", "Kept", "NotFor" }, state) >= 0) state = "Foreign";
             State = state;
+            NeedsRestart = (state == "Installed" || state == "Reinstalled") && r != null && r.Reboot;
             PillVisibility = "Collapsed"; CheckVisibility = "Hidden"; ButtonVisibility = "Collapsed";
             SpinVisibility = "Collapsed"; AccentVisibility = "Collapsed"; CardBorder = "#E5E7EB";
             RowOpacity = 1.0; ButtonEnabled = !busy;
